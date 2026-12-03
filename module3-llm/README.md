@@ -28,7 +28,8 @@
 - 멀티 에이전트: 역할별 체인 분리, 멀티턴 대화, 비동기 처리, 체크포인터(SQLite·MySQL)
 - 구조화된 출력: PydanticAI Agent
 - 데이터 분석 에이전트: Text-to-SQL, 서울시 상권 데이터 (진행 중)
-- MCP: 모듈 분리와 `if __name__` 가드, 도구 서버와 클라이언트
+- MCP: 모듈 분리와 `if __name__` 가드, 도구 서버와 클라이언트, 도구 안에서 LLM 실행
+- 파인튜닝: 프롬프트 엔지니어링과의 비교, PEFT·LoRA·QLoRA, sLLM, 평가 지표(BLEU·ROUGE·BERTScore·LLM-as-a-Judge), lm-evaluation-harness
 - 멀티모달 (예정)
 
 ## 📖 훈련 교재
@@ -50,4 +51,5 @@ LLM 연동한 내외부 문서 기반 질의 응답 시스템
 - `rag/` — 문서 로드와 분할, 임베딩, 벡터 저장소(FAISS, Chroma), 희소 검색(BM25), 하이브리드 검색
 - `langgraph/` — 상태(State), 노드와 엣지, 조건부 분기, 싱글·멀티 에이전트 챗봇, 비동기 처리, 체크포인터, 구조화된 출력
 - `seoul-commercial-agent/` — 서울시 상권 데이터 적재, Text-to-SQL 분석 에이전트
-- `mcp-tools/` — 모듈 분리와 `if __name__` 가드, MCP 도구 서버와 클라이언트
+- `mcp-tools/` — 모듈 분리와 `if __name__` 가드, MCP 도구 서버와 클라이언트, 도구 안에서 LLM 실행
+- `fine-tuning/` — 파인튜닝 개념(PEFT·LoRA·QLoRA), sLLM, 모델 평가 방법론
