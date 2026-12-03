@@ -1,5 +1,6 @@
 """TIL: 외부 검색 도구와 ReAct 에이전트 구현 (2026-11-13) — 개념 설명은 README.md 참고"""
 
+import os
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 from langchain_tavily import TavilySearch
@@ -12,6 +13,11 @@ env_file_path = ".env"
 output = load_dotenv(env_file_path)
 
 print(f".env 파일 로드 결과: {output}")
+
+## 사용할 모델 이름
+## .env의 OPENAI_MODEL로 관리해 모델이 바뀌어도 코드를 고치지 않아도 되게 함
+## .env에 값이 없으면 두 번째 인자가 기본값으로 쓰임
+model_name = os.getenv("OPENAI_MODEL", "gpt-6-luna")
 
 
 # 2. 외부 검색 도구 살펴보기
@@ -45,7 +51,7 @@ tools = [search_tool]
 print(f"도구 목록: {tools}")
 
 ## 3-2. LLM 생성
-llm = ChatOpenAI(model="gpt-5-nano")
+llm = ChatOpenAI(model=model_name)
 
 ## 3-3. 시스템 프롬프트 생성
 ### 검색 결과에 근거해서만 답하도록 지시 -> 환각 억제

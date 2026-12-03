@@ -16,6 +16,11 @@ output = load_dotenv(env_file_path)
 
 print(output)
 
+## 사용할 모델 이름
+## .env의 OPENAI_MODEL로 관리해 모델이 바뀌어도 코드를 고치지 않아도 되게 함
+## .env에 값이 없으면 두 번째 인자가 기본값으로 쓰임
+model_name = os.getenv("OPENAI_MODEL", "gpt-6-luna")
+
 
 # 2. PDF 로드 및 Document 자료형으로 변환
 ## PyMuPDFLoader: PDF에서 텍스트를 추출해 Document로 변환
@@ -114,7 +119,7 @@ print(prompt)
 
 
 # 8. LLM과 출력 파서 생성
-llm = ChatOpenAI(model="gpt-5-nano")
+llm = ChatOpenAI(model=model_name)
 output_parser = StrOutputParser()
 
 

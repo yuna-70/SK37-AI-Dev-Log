@@ -1,5 +1,6 @@
 """TIL: PydanticAI Agent로 LLM 출력 구조화하기 (2026-11-27) — 개념 설명은 README.md 참고"""
 
+import os
 import json
 import asyncio
 from dotenv import load_dotenv
@@ -13,6 +14,11 @@ file_path = ".env"
 output = load_dotenv(file_path)
 
 print(output)
+
+## 사용할 모델 이름
+## .env의 OPENAI_MODEL로 관리해 모델이 바뀌어도 코드를 고치지 않아도 되게 함
+## .env에 값이 없으면 두 번째 인자가 기본값으로 쓰임
+model_name = os.getenv("OPENAI_MODEL", "gpt-6-luna")
 
 
 # 2. 그래프 상태 정의
@@ -131,10 +137,10 @@ class InventoryAnalysis(BaseModel):
 
 
 ## 4-2. PydanticAI Agent 정의
-## ChatOpenAI(model="gpt-5-nano") 자리를 대신함
+## ChatOpenAI(model=model_name) 자리를 대신함
 ## output_type에 지정한 형식을 LLM이 지키도록 강제하고, 어기면 다시 시도하게 함
 pydantic_agent = Agent(
-    model="openai:gpt-5-nano",
+    model=f"openai:{model_name}",
     output_type=InventoryAnalysis,
     system_prompt="당신은 제조 공장의 자재 관리 전문가입니다. 텍스트 문맥을 분석하고 재고 수량을 정확한 정수(int)로만 추출하시오.",
 )

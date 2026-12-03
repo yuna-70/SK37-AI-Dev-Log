@@ -11,3 +11,6 @@ chroma_db_*/
 
 # LangGraph 체크포인트 DB (실행하면 다시 생성됨)
 *.sqlite
+
+# 파이썬 캐시
+__pycache__/

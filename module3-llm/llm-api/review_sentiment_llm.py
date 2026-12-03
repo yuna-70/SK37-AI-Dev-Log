@@ -1,5 +1,6 @@
 """TIL: OpenAI API로 고객 리뷰 감성 분석 (2026-11-12) — 개념 설명은 README.md 참고"""
 
+import os
 import json
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -11,11 +12,16 @@ output = load_dotenv(env_file_path)
 
 print(f".env 파일 로드 결과: {output}")
 
+## 사용할 모델 이름
+## .env의 OPENAI_MODEL로 관리해 모델이 바뀌어도 코드를 고치지 않아도 되게 함
+## .env에 값이 없으면 두 번째 인자가 기본값으로 쓰임
+model_name = os.getenv("OPENAI_MODEL", "gpt-6-luna")
+
 client = OpenAI()
 
 
 # 2. 실행 함수 정의
-def get_completion(prompt, model="gpt-5-nano"):
+def get_completion(prompt, model=model_name):
     response = client.chat.completions.create(
         model=model,
         ## 역할 부여: 감성 분석 전문가로 지정

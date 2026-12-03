@@ -17,6 +17,11 @@ env_file_path = os.path.join(folder_path, ".env")
 
 load_dotenv(env_file_path)
 
+## 사용할 모델 이름
+## .env의 OPENAI_MODEL로 관리해 모델이 바뀌어도 코드를 고치지 않아도 되게 함
+## .env에 값이 없으면 두 번째 인자가 기본값으로 쓰임
+model_name = os.getenv("OPENAI_MODEL", "gpt-6-luna")
+
 
 # 3. 도구 서버 생성
 mcp = MCPServer(name="ReportWritingExpert")
@@ -35,7 +40,7 @@ class FinalReport(BaseModel):
 # 5. 보고서 작성 Agent 생성
 ## output_type에 지정한 형식을 LLM이 지키도록 강제함
 report_agent = Agent(
-    model="openai:gpt-5-nano",
+    model=f"openai:{model_name}",
     output_type=FinalReport,
     system_prompt="당신은 수집된 데이터를 바탕으로 전문적인 기업 분석 보고서를 작성하는 전문가입니다.",
 )

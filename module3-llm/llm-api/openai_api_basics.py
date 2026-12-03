@@ -1,5 +1,6 @@
 """TIL: OpenAI API 기본 사용법 (2026-11-12) — 개념 설명은 README.md 참고"""
 
+import os
 import json
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -13,6 +14,11 @@ output = load_dotenv(env_file_path)
 
 print(f".env 파일 로드 결과: {output}")
 
+## 사용할 모델 이름
+## .env의 OPENAI_MODEL로 관리해 모델이 바뀌어도 코드를 고치지 않아도 되게 함
+## .env에 값이 없으면 두 번째 인자가 기본값으로 쓰임
+model_name = os.getenv("OPENAI_MODEL", "gpt-6-luna")
+
 ## OpenAI 서버와의 연결 통로 생성
 ## 인자를 넘기지 않아도 환경 변수 OPENAI_API_KEY를 자동으로 읽음
 client = OpenAI()
@@ -21,7 +27,7 @@ client = OpenAI()
 # 2. Chat Completions API
 ## 채팅(질의응답) 기능을 제공하는 API
 response = client.chat.completions.create(
-    model="gpt-5-nano",
+    model=model_name,
     ## 시스템 프롬프트(역할 부여)와 사용자 프롬프트(요청)를 나눠서 전달
     messages=[
         {"role": "system", "content": "너는 친절하고 정확한 답변을 하는 AI 비서야"},
@@ -44,7 +50,7 @@ print(f"사용량: {response.usage}")
 # 3. Responses API
 ## 웹 검색 같은 도구(tool)를 붙일 수 있는 API
 response = client.responses.create(
-    model="gpt-5-nano",
+    model=model_name,
     ## 웹 검색 도구 활성화
     tools=[{"type": "web_search_preview"}],
     ## 시스템 프롬프트는 instructions 매개변수로 전달
@@ -62,7 +68,7 @@ print(f"응답 확인: \n{text}")
 # 4. 스트리밍 방식
 ## 데이터가 생성되는 즉시 토큰 단위로 받아 처리
 response = client.chat.completions.create(
-    model="gpt-5-nano",
+    model=model_name,
     messages=[
         {"role": "system", "content": "너는 친절하고 정확한 답변을 하는 AI 비서야"},
         {"role": "user", "content": "최대 300 토큰 내에서 대규모 언어 모델에 대해서 알려줘"},

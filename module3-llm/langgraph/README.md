@@ -413,7 +413,7 @@
 
 - LLM이 돌려주는 건 결국 텍스트라서, 다음 노드가 그 텍스트를 파싱해야 함. 형식이 조금만 어긋나도 뒤 단계가 통째로 멈춤
 - `PydanticAI`의 `Agent` 클래스는 `output_type`에 Pydantic 모델을 지정해 **LLM이 그 형식을 지키도록 강제**함
-- `Agent(model="openai:gpt-5-nano", output_type=InventoryAnalysis, system_prompt=...)` 형태로 만들고, 결과는 `.output`으로 꺼내 `model_dump()`로 딕셔너리로 바꿈
+- `Agent(model=f"openai:{model_name}", output_type=InventoryAnalysis, system_prompt=...)` 형태로 만들고, 결과는 `.output`으로 꺼내 `model_dump()`로 딕셔너리로 바꿈
 - 11월 20일에 배운 `BaseModel`의 유효성 검사를 **LLM 출력에 적용하는 것**임. 상태를 지키던 장치를 출력 쪽으로 옮긴 셈
 - 성공 시나리오 부분은 다음 시간에 이어서 함
 
@@ -469,8 +469,8 @@
 
 **2. PydanticAI의 `Agent`**
 
-- `Agent(model="openai:gpt-5-nano", output_type=InventoryAnalysis, system_prompt=...)` 형태로 만듦
-- `ChatOpenAI(model="gpt-5-nano")` 자리를 대신하는데, **출력 형식까지 함께 관리**한다는 점이 다름
+- `Agent(model=f"openai:{model_name}", output_type=InventoryAnalysis, system_prompt=...)` 형태로 만듦
+- `ChatOpenAI(model=model_name)` 자리를 대신하는데, **출력 형식까지 함께 관리**한다는 점이 다름
 - `output_type`에 Pydantic 모델을 지정하면 LLM이 그 형식을 지키도록 강제하고, 어기면 다시 시도하게 함
 - 결과는 `AgentRunResult` 객체로 나오고, `.output`으로 꺼내면 지정한 클래스의 객체가 들어 있음
 - `model_dump()`로 딕셔너리로 바꿔 상태에 넣음
@@ -514,6 +514,7 @@
 - **모델 서비스 종료 경고가 떴음**
   - `DeprecatedModelWarning: Model 'openai:gpt-5-nano' is deprecated ... retirement date of 2026-12-11`
   - 지금까지 만든 파일 대부분이 `gpt-5-nano`를 쓰고 있어서, 12월 11일 이후에는 전부 멈춤
+  - (2026-12-03 조치) 저장소 전체의 모델명을 `.env`의 `OPENAI_MODEL`로 빼고 기본값을 `gpt-6-luna`로 둠. 위 경고 원문은 그날 본 그대로 남겨둠
   - 이번 주에 본 세 번째 경고임. 11월 24일 `Model` 대문자, 11월 20일 `max_result`에 이어서임
   - 경고는 "지금은 되지만 곧 안 된다"는 예고라는 게 확실해졌음. 12월 초에 저장소 전체 모델명을 한 번에 바꾸기로 함
 

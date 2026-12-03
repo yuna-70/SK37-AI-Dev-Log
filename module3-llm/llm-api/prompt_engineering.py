@@ -1,5 +1,6 @@
 """TIL: 프롬프트 엔지니어링 - JSON 형식 요청과 출력 형식 지정 (2026-11-12) — 개념 설명은 README.md 참고"""
 
+import os
 from dotenv import load_dotenv
 from openai import OpenAI
 
@@ -10,12 +11,17 @@ output = load_dotenv(env_file_path)
 
 print(f".env 파일 로드 결과: {output}")
 
+## 사용할 모델 이름
+## .env의 OPENAI_MODEL로 관리해 모델이 바뀌어도 코드를 고치지 않아도 되게 함
+## .env에 값이 없으면 두 번째 인자가 기본값으로 쓰임
+model_name = os.getenv("OPENAI_MODEL", "gpt-6-luna")
+
 client = OpenAI()
 
 
 # 2. 방법 1: JSON 형식으로 결과물 요청하기
 ## 2-1. 실행 함수 정의
-def get_json_completion(prompt, model="gpt-5-nano"):
+def get_json_completion(prompt, model=model_name):
     response = client.chat.completions.create(
         model=model,
         messages=[
@@ -43,7 +49,7 @@ print(f"LLM 응답: \n{output}")
 # 3. 방법 2: 출력 형식 지정하기
 ## 3-1. 실행 함수 정의
 ## 자유 서술형 답변이므로 response_format을 지정하지 않음
-def get_completion(prompt, model="gpt-5-nano"):
+def get_completion(prompt, model=model_name):
     response = client.chat.completions.create(
         model=model,
         ## 역할 부여: 분야를 구체적으로 지정할수록 답변의 전문성이 올라감

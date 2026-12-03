@@ -1,5 +1,6 @@
 """TIL: bind_tools로 에이전트 동작 직접 구현 (2026-11-16) — 개념 설명은 README.md 참고"""
 
+import os
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 from langchain_tavily import TavilySearch
@@ -14,6 +15,11 @@ output = load_dotenv(env_file_path)
 
 print(f".env 파일 로드 결과: {output}")
 
+## 사용할 모델 이름
+## .env의 OPENAI_MODEL로 관리해 모델이 바뀌어도 코드를 고치지 않아도 되게 함
+## .env에 값이 없으면 두 번째 인자가 기본값으로 쓰임
+model_name = os.getenv("OPENAI_MODEL", "gpt-6-luna")
+
 
 # 2. 도구 설정
 search_tool = TavilySearch(max_results=3, search_depth="advanced")
@@ -25,7 +31,7 @@ print(f"도구 목록: {tools}")
 
 
 # 3. LLM 생성과 도구 바인딩
-llm = ChatOpenAI(model="gpt-5-nano")
+llm = ChatOpenAI(model=model_name)
 
 ## bind_tools(): LLM에게 도구의 이름과 설명을 알려주고, 필요할 때 호출하도록 능력을 부여
 ## 도구를 실제로 실행해주지는 않고, "이 도구를 이런 인자로 부르고 싶다"는 요청만 만들어줌

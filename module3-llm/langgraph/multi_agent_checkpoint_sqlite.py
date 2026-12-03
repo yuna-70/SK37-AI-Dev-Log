@@ -21,9 +21,14 @@ output = load_dotenv(file_path, override=True)
 
 print(output)
 
+## 사용할 모델 이름
+## .env의 OPENAI_MODEL로 관리해 모델이 바뀌어도 코드를 고치지 않아도 되게 함
+## .env에 값이 없으면 두 번째 인자가 기본값으로 쓰임
+model_name = os.getenv("OPENAI_MODEL", "gpt-6-luna")
+
 ## 매개 변수 이름은 소문자 model임
 ## 대문자 Model로 쓰면 LangChain이 모르는 설정으로 보고 model_kwargs에 넣어버림
-llm = ChatOpenAI(model="gpt-5-nano")
+llm = ChatOpenAI(model=model_name)
 
 
 # 2. RAG 시스템 기반 설정

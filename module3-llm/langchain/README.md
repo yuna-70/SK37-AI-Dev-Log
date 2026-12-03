@@ -17,7 +17,7 @@
 **2. chain의 세 가지 구성 요소**
 
 - **프롬프트**: `ChatPromptTemplate.from_messages()`로 시스템 프롬프트와 사용자 프롬프트를 한 번에 작성함. `{topic}`처럼 중괄호로 변수 자리를 비워둘 수 있음
-- **LLM 모델**: `ChatOpenAI(model="gpt-5-nano")`로 생성함. 이 자리만 갈아끼우면 다른 모델로 바꿀 수 있음
+- **LLM 모델**: `ChatOpenAI(model=model_name)`으로 생성하고, 모델 이름은 `.env`의 `OPENAI_MODEL`에서 읽어옴. 모델이 바뀌어도 코드가 아니라 `.env` 한 줄만 고치면 됨
 - **출력 도구**: `StrOutputParser()`가 LLM 응답 객체에서 텍스트만 꺼내줌. 이게 없으면 메타데이터가 잔뜩 붙은 객체가 그대로 나옴
 - 세 개를 `chain = prompt | llm | output_parser`로 잇고, `chain.invoke({"topic": "양자 컴퓨터"})`처럼 딕셔너리로 변수 값을 채워 실행함
 

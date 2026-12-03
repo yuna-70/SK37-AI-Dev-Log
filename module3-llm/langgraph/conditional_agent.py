@@ -1,5 +1,6 @@
 """TIL: 조건부 분기로 검색 여부를 가르는 에이전트 (2026-11-23) — 개념 설명은 README.md 참고"""
 
+import os
 from typing import Annotated
 from dotenv import load_dotenv
 from pydantic import BaseModel
@@ -12,7 +13,12 @@ from langgraph.graph import StateGraph, END, add_messages
 # 1. 환경 설정
 load_dotenv(".env")
 
-llm = ChatOpenAI(model="gpt-5-nano")
+## 사용할 모델 이름
+## .env의 OPENAI_MODEL로 관리해 모델이 바뀌어도 코드를 고치지 않아도 되게 함
+## .env에 값이 없으면 두 번째 인자가 기본값으로 쓰임
+model_name = os.getenv("OPENAI_MODEL", "gpt-6-luna")
+
+llm = ChatOpenAI(model=model_name)
 
 ## 검색 결과를 3개까지 가져옴
 search_tool = TavilySearch(max_results=3)
