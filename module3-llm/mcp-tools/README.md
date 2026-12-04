@@ -132,3 +132,79 @@
 - 남은 작업: supervisor / research / report 노드 본문 작성, 라우팅 함수, 그래프 조립.
 
 ---
+
+## 📅 2026-12-03 | MCP 다중 서버와 감독자 패턴
+
+> 코드: [`multiserver_client.py`](./multiserver_client.py)
+> 12/2에 개념만 적어둔 실습의 완성본. 실행하려면 `market_research_server.py`가 같은 폴더에 있어야 함
+
+### 개념
+
+**1. 감독자(Supervisor) 패턴**
+
+- 지금까지 멀티 에이전트는 노드를 일직선으로 이어둬서 순서가 코드에 박혀 있었다.
+- 감독자 패턴은 작업 노드가 끝날 때마다 감독자에게 돌아가고, 감독자가 다음에 뭘 할지 매번 정한다.
+- 엣지로 보면 `research → supervisor`가 되돌아가는 선이고, 분기는 `supervisor` 한 곳에서만 일어난다.
+- 작업 노드는 자기 일만 알면 되고, 전체 흐름은 감독자 한 곳만 보면 된다.
+
+**2. 감독자의 출력 고정**
+
+- 감독자는 PydanticAI `Agent`이고 `output_type=RouteResponse`로 출력을 고정했다.
+- `next_action: Literal["research", "report"]`이라 LLM이 없는 노드 이름을 지어낼 수 없다.
+- `reasoning`도 함께 받아 왜 그 노드를 골랐는지 출력으로 남긴다. 분기가 이상할 때 판단 근거를 볼 수 있다.
+
+**3. 다중 서버와 도구 이름 접두사**
+
+- `mcpServers` 아래에 서버 이름을 키로 여러 개 적으면 한 클라이언트가 서버 여러 개를 띄운다.
+- 서버가 2개 이상이면 도구 이름 앞에 `{서버이름}_{도구명}` 접두사가 붙는다. 1개일 때는 붙지 않는다.
+- `get_tool()`이 접두사 있는 이름 → 원래 이름 순으로 찾으므로, 서버 개수가 바뀌어도 부르는 쪽을 고치지 않아도 된다.
+
+**4. `partial`로 노드에 추가 인자 넘기기**
+
+- LangGraph는 노드 함수에 상태 하나만 넘겨준다. 그런데 검색·보고서 노드는 `tool_map`도 필요하다.
+- `partial(research_node, tool_map=tool_map)`로 `tool_map`을 미리 묶어 두면, LangGraph가 보기엔 상태만 받는 함수가 된다.
+- 전역 변수로 빼지 않고 `main()` 안에서 만든 `tool_map`을 그대로 쓸 수 있다.
+
+**5. 지금까지 배운 것의 합**
+
+- 조건부 분기(11/23) + 멀티 에이전트(11/24) + 비동기(11/24) + 체크포인터(11/25) + 구조화된 출력(11/27) + MCP(11/30~12/1)가 한 파일에 다 들어갔다.
+- `thread_id`에 사번이나 이메일을 넣으면 사용자별로 대화를 따로 관리할 수 있다.
+
+### 왜 이렇게 코딩했는가
+
+- `async with MCPAdapter(...)` 블록 안에 그래프 구성과 대화 루프까지 전부 넣었다. 블록을 나가는 순간 서버 프로세스가 정리되기 때문이다 (아래 이해 포인트 참고).
+- `parse_tool_response`가 딕셔너리와 문자열도 처리하게 두었다. 리스트만 처리하면 다른 형태가 왔을 때 `None`이 반환되고, 다음 줄의 `data.get(...)`에서 `AttributeError`가 난다.
+- 모델명을 `model_name`으로 빼고 `.env`에서 읽게 했다. 12/3에 저장소 전체를 그 방식으로 바꿨으므로 이 파일도 따른다.
+- 도구 목록이 비면 `return`으로 끝냈다. 경고만 찍고 넘어가면 노드에서 `KeyError`가 난다.
+
+### 막혔던 부분 · 이해 포인트
+
+- 수업 코드에서 **`async with MCPAdapter(...)` 블록이 `list_tools()` 한 줄만 감싸고 끝났다.** 그 아래의 `tool_map` 만들기, 그래프 구성, 대화 루프가 전부 블록 바깥에 있었다.
+- 11/30에 "`async with`를 쓰면 블록이 끝날 때 서버 프로세스를 알아서 정리해준다"고 정리했는데, 그 성질이 여기서는 문제가 된다. 블록을 나가는 순간 서버가 내려가므로 `tool_map`에 담긴 도구들은 이미 끊긴 연결을 들고 있는 셈이다.
+- 그래서 `research_node`에서 `await research_tool.ainvoke(...)`를 부르면 거기서 터진다. 문법도 맞고 에러도 안 보이는 자리라 돌려보기 전에는 알기 어렵다.
+- 고치는 방법은 들여쓰기뿐이다. 도구를 **쓰는** 코드까지 전부 `async with` 안으로 넣으면 된다.
+- 배운 것: `async with`가 정리해주는 범위가 곧 **그 자원을 쓸 수 있는 범위**다. 얻는 줄만 안에 두면 안 되고, 쓰는 줄까지 안에 있어야 한다.
+- 흐름이 되돌아가는 구조라 이론상 `supervisor → research → supervisor → research → …`로 무한 반복될 수 있다. 지금은 감독자에게 "수집 데이터 유무"를 알려주는 것으로만 막고 있고 횟수 제한 같은 안전장치는 없다.
+
+### 검색 도구 서버 (`mcp_research_server.py`)
+
+> 코드: [`mcp_research_server.py`](./mcp_research_server.py)
+
+- `MarketResearchExpert` 서버로, `TavilySearch`를 도구 하나로 감싼 것이다. 서버 이름은 클라이언트의 `mcp_config`에 적은 키와 같아야 한다.
+- 검색 결과를 그대로 넘기지 않고 `source`와 `content`만 남겨 가공한다. 원본에는 점수·원문 등이 섞여 오는데, 그대로 넘기면 보고서 LLM이 읽을 양만 늘어난다.
+- 반환 형식은 보고서 서버와 똑같이 `{"status": "success", ...}` / `{"status": "error", "message": ...}`로 맞췄다. 한 시스템 안에서 서버마다 모양이 다르면 클라이언트가 서버별로 분기해야 한다.
+- 이 서버는 LLM을 부르지 않고 검색 API만 쓰므로 `.env`에 `TAVILY_API_KEY`가 필요하다.
+
+#### 수업 코드에서 고친 것
+
+실행해보기 전에 읽으면서 찾은 것들이다. 다섯 개 중 **에러로 멈추는 건 하나도 없다.**
+
+- `results = tavily.invoke(...)`로 받아놓고 아래에서 `raw_results`를 검사했다. `raw_results`는 정의된 적이 없어 `NameError`가 나는데, 그 줄이 `try` 안이라 `except`가 받아서 `{"status": "error", ...}`로 조용히 반환된다. 검색이 안 된 게 아니라 검색 결과를 꺼내는 줄에서 터진 것이다.
+- `raw_item = []` 오타 (`raw_items`여야 한다). 위 문제를 고쳐도 `else` 분기로 가면 다음 줄 `for item in raw_items`에서 또 `NameError`가 난다.
+- `more_results = tavily.invoke(user_query)`로 **같은 검색을 두 번** 했다. 결과를 쓰지도 않는데 API 호출만 두 배가 된다.
+- 성공 경로의 반환이 `{"status": "error", "message": processed}`였다. 성공인데 `error`이고, 데이터가 `message` 자리에 들어간다. 클라이언트는 `status == "success"`를 보고 분기하므로, 검색이 잘 돼도 항상 실패로 처리된다.
+- `return {"status": "error", "message": {str(e)}}` — 중괄호를 써서 **집합(set)** 이 됐다. 11/26에 `return {"messages": {response}}`로 `unhashable type: 'AIMessage'`가 났던 것과 같은 실수다. 이번엔 문자열이라 집합은 만들어지지만, 집합은 JSON으로 변환되지 않아 클라이언트로 보내는 단계에서 터진다.
+
+같은 중괄호 실수가 2주 간격으로 또 나왔다는 게 눈에 띈다. 11/26에는 바로 에러가 나서 알았는데, 이번엔 에러 처리 안쪽이라 평소에는 실행조차 되지 않는 자리다.
+
+---
