@@ -31,7 +31,7 @@
 - MCP: 모듈 분리와 `if __name__` 가드, 도구 서버와 클라이언트, 도구 안에서 LLM 실행, 다중 서버와 감독자 패턴
 - 파인튜닝: 프롬프트 엔지니어링과의 비교, PEFT·LoRA·QLoRA, sLLM, 평가 지표(BLEU·ROUGE·BERTScore·LLM-as-a-Judge), lm-evaluation-harness
 - 파인튜닝 실습: Qwen2.5-0.5B 전체 파인튜닝, Gemma 4 12B QLoRA 파인튜닝, 지시 따르기 학습 데이터 구성
-- 멀티모달 (예정)
+- 멀티모달: 이미지와 픽셀, 합성곱 연산 직접 구현, PIL, pipeline()으로 이미지 분류(ResNet·ViT)
 
 ## 📖 훈련 교재
 
@@ -54,3 +54,4 @@ LLM 연동한 내외부 문서 기반 질의 응답 시스템
 - `seoul-commercial-agent/` — 서울시 상권 데이터 적재, Text-to-SQL 분석 에이전트
 - `mcp-tools/` — 모듈 분리와 `if __name__` 가드, MCP 도구 서버와 클라이언트, 도구 안에서 LLM 실행, 다중 서버와 감독자 패턴
 - `fine-tuning/` — 파인튜닝 개념(PEFT·LoRA·QLoRA), sLLM, 모델 평가 방법론, 전체 파인튜닝·QLoRA 실습
+- `multimodal/` — 컴퓨터 비전 기초, 합성곱 연산, PIL, 이미지 분류 모델 비교
