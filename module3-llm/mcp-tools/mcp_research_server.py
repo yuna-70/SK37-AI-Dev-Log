@@ -38,7 +38,7 @@ tavily = TavilySearch(max_results=3)
 def conduct_market_research(input_data: ResearchInput) -> dict[str, Any]:
     """
     사용자가 요청한 주제를 TavilySearch로 검색하고, 에이전트가 읽기 좋은 구조로 가공해 반환합니다.
-    - 성공 시: {"status": "success", "results": [{"source": "...", "content": "..."}, ...]}
+    - 성공 시: {"status": "success", "data": [{"source": "...", "content": "..."}, ...]}
     - 실패 시: {"status": "error", "message": "..."}
     형태의 딕셔너리를 반환합니다.
     """
@@ -67,7 +67,7 @@ def conduct_market_research(input_data: ResearchInput) -> dict[str, Any]:
                 )
 
         ## 6-4. 성공 시 약속된 형태로 반환
-        return {"status": "success", "results": processed}
+        return {"status": "success", "data": processed}
 
     except Exception as e:
         ## 서버를 죽이지 않고 실패도 약속된 형태의 딕셔너리로 반환함

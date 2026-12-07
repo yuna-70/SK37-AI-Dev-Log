@@ -1,4 +1,4 @@
-"""TIL: MCP 다중 서버 + 감독자(Supervisor) 패턴 에이전트 (2026-12-03) — 개념 설명은 README.md 참고"""
+"""TIL: MCP Host — 다중 서버 + 감독자(Supervisor) 패턴 에이전트 (2026-12-03) — 개념 설명은 README.md 참고"""
 
 # 작업 흐름: 사용자 요청 -> supervisor(다음 단계 결정) -> research(검색 도구)
 #            -> supervisor -> report(보고서 작성 도구) -> END

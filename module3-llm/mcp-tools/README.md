@@ -135,7 +135,7 @@
 
 ## 📅 2026-12-03 | MCP 다중 서버와 감독자 패턴
 
-> 코드: [`multiserver_client.py`](./multiserver_client.py)
+> 코드: [`multiserver_host.py`](./multiserver_host.py)
 > 12/2에 개념만 적어둔 실습의 완성본. 실행하려면 `market_research_server.py`가 같은 폴더에 있어야 함
 
 ### 개념
@@ -206,5 +206,50 @@
 - `return {"status": "error", "message": {str(e)}}` — 중괄호를 써서 **집합(set)** 이 됐다. 11/26에 `return {"messages": {response}}`로 `unhashable type: 'AIMessage'`가 났던 것과 같은 실수다. 이번엔 문자열이라 집합은 만들어지지만, 집합은 JSON으로 변환되지 않아 클라이언트로 보내는 단계에서 터진다.
 
 같은 중괄호 실수가 2주 간격으로 또 나왔다는 게 눈에 띈다. 11/26에는 바로 에러가 나서 알았는데, 이번엔 에러 처리 안쪽이라 평소에는 실행조차 되지 않는 자리다.
+
+---
+
+## 📅 2026-12-04 | MCP의 Host·Client·Server 역할 구분
+
+> 코드: [`multiserver_host.py`](./multiserver_host.py) · [`mcp_research_server.py`](./mcp_research_server.py) · [`mcp_report_server.py`](./mcp_report_server.py)
+
+### 개념
+
+**1. Host / Client / Server**
+
+- MCP는 역할이 셋으로 나뉜다. **Server**는 도구를 제공하고, **Client**는 서버 하나와 1:1로 연결되며, **Host**는 그 클라이언트들을 품고 사용자 요청을 처리하는 주체다.
+- 그래서 파일 이름을 `multiserver_client.py`에서 `multiserver_host.py`로 바꿨다. 이 파일이 서버 두 개를 동시에 관리하고 그래프까지 돌리므로 클라이언트가 아니라 호스트이기 때문이다.
+- `MCPAdapter`가 내부적으로 서버마다 클라이언트를 하나씩 만들어주고, 우리 코드는 그 위에서 호스트 노릇을 한다. 설정에 서버를 두 개 적으면 클라이언트도 두 개 생기는 셈이다.
+- Claude Desktop 같은 앱이 호스트의 예다. 우리가 만든 건 그 자리를 파이썬 스크립트로 대신한 것이다.
+
+**2. 서버와 호스트의 반환 형식 맞추기**
+
+- 검색 서버는 `{"status": "success", "data": [{"source": ..., "content": ...}]}`를 돌려준다.
+- 보고서 서버는 `{"status": "success", "report": {...}}`를 돌려준다.
+- 데이터가 담기는 키 이름은 서버마다 다르지만 `status`는 똑같이 뒀다. 성공·실패 판정을 한 가지 방법으로 하기 위해서다.
+- 호스트의 `parse_tool_response`가 어느 쪽이든 딕셔너리로 바꿔주고, 각 노드가 자기가 아는 키(`data` / `report`)를 꺼낸다.
+
+**3. `research_node`가 `json.dumps`를 다시 하는 이유**
+
+- 상태의 `research_raw`가 `str`이라 딕셔너리를 그대로 담을 수 없다.
+- `ensure_ascii=False`를 줘야 한글이 `\uXXXX`로 바뀌지 않는다. 이걸 빼면 다음 노드의 LLM이 깨진 글자를 읽게 된다.
+
+**4. `partial` 정리**
+
+- 기존 함수의 매개 변수 2개 중 1개를 미리 채워, 매개 변수 1개짜리 새 함수를 만드는 도구다.
+- LangGraph가 노드 함수에 상태 하나만 넘기기 때문에 필요하다. `tool_map`을 전역 변수로 빼지 않고 `main()` 안에서 만든 것을 그대로 쓸 수 있다.
+
+### 왜 이렇게 코딩했는가
+
+- `parse_tool_response`가 실패할 때도 `{"status": "error", "message": ...}` 형태로 돌려주게 했다. 수업 코드는 이 자리에서만 `{"error": ...}`를 쓰는데, 그러면 호출하는 쪽이 `status`를 볼지 `error`를 볼지 경우에 따라 달라진다.
+- 검색 서버의 성공 반환 키를 `results`에서 `data`로 바꿔 수업 최종본과 맞췄다. 호스트 주석에 적힌 형식과 서버가 실제로 돌려주는 형식이 다르면, 나중에 읽을 때 어느 쪽이 맞는지 알 수 없게 된다.
+
+### 막혔던 부분 · 이해 포인트
+
+- 12/3에 찾은 검색 서버 버그 5개 중 **4개가 수업 최종본에서 고쳐졌다.** `raw_results` 미정의, `raw_items` 오타, 같은 검색 두 번, 성공인데 `"status": "error"` — 네 개 모두 정상 실행 경로에 있던 것들이다.
+- **남은 하나는 `{str(e)}` 중괄호다.** `except` 블록 안이라 평소 실행에서는 한 번도 지나가지 않는 자리다.
+- 호스트의 `async with MCPAdapter(...)` 블록이 `list_tools()`까지만 감싸고 끝나는 것도 그대로 남아 있다. 이것도 돌려봐야만 드러나는 자리다.
+- 여기서 배운 것: **실행되지 않는 자리의 버그는 최종본까지 살아남는다.** 정상 경로는 돌려보면 바로 드러나지만, `except` 안쪽은 일부러 터뜨려 보지 않으면 검증되지 않는다.
+- 에러 처리 코드도 한 번은 실행시켜 봐야 한다. API 키를 일부러 지우거나 잘못된 입력을 넣어서 `except`로 들어가게 해보는 식으로.
 
 ---
