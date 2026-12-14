@@ -1,5 +1,7 @@
 # Module 3 - LangChain (Chain / 챗봇 / 에이전트)
 
+> 2026년 11월 13일 시작
+
 ## 📅 2026-11-13 | LangChain으로 체인과 에이전트 만들기
 
 > 코드: [`chain_basics.py`](./chain_basics.py)

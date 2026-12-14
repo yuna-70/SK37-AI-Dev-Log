@@ -1,5 +1,7 @@
 # Module 3 - 서울시 상권 분석 에이전트 (Text-to-SQL / 데이터 분석)
 
+> 2026년 11월 27일 시작
+
 ## 📅 2026-11-27 | 서울시 상권 데이터 적재와 분석 에이전트 설계
 
 > 코드: [`load_seoul_data.py`](./load_seoul_data.py)

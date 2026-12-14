@@ -1,5 +1,7 @@
 # Module 1 - Python 기초 (자료형 / 변수 / 리스트)
 
+> 2026년 9월 4일 시작
+
 ## 📅 2026-09-04 | 자료형 / 변수 / 입출력
 > 코드: [`input_output.py`](./input_output.py)
 

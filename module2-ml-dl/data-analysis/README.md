@@ -1,5 +1,7 @@
 # Module 2 - 데이터 분석 (NumPy / pandas)
 
+> 2026년 9월 29일 시작
+
 ## 📅 2026-09-29 | 데이터 분석 개요 · NumPy
 > 코드: [`numpy_basics.py`](./numpy_basics.py)
 

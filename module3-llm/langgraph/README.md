@@ -1,5 +1,7 @@
 # Module 3 - LangGraph (상태 / 노드 / 그래프)
 
+> 2026년 11월 19일 시작
+
 ## 📅 2026-11-19 | TypedDict로 상태를 정의하고 그래프 만들기
 
 > 코드: [`langgraph_basics.py`](./langgraph_basics.py)

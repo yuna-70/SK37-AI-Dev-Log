@@ -1,5 +1,7 @@
 # Module 1 - Open API & 웹크롤링 데이터 수집
 
+> 2026년 9월 18일 시작
+
 ## 📅 2026-09-18 | Open API 데이터 수집 - 개념 · requests 활용 · MySQL 저장
 > 코드: [`api_basics.py`](./api_basics.py), [`collect_popular_books.py`](./collect_popular_books.py), [`book_table.sql`](./book_table.sql)
 

@@ -1,5 +1,7 @@
 # Module 1 - Git & GitHub
 
+> 2026년 9월 22일 시작
+
 ## 📅 2026-09-22 | Git/GitHub 기초 - 버전 관리, Branch, GitHub Flow, 충돌 해결
 > 참고: [`git_cheatsheet.md`](./git_cheatsheet.md)
 

@@ -1,5 +1,7 @@
 # Module 3 - LLM API (OpenAI API / 프롬프트 엔지니어링)
 
+> 2026년 11월 12일 시작
+
 ## 📅 2026-11-12 | OpenAI API와 프롬프트 엔지니어링
 
 > 코드: [`openai_api_basics.py`](./openai_api_basics.py)
