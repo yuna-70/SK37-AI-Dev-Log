@@ -1,0 +1,61 @@
+/* TIL: 박스 모델 — Content · Padding · Border · Margin과 box-sizing (2026-12-14) — 개념 설명은 README.md 참고 */
+
+/* 이 파일에는 일부러 * { box-sizing: border-box; }를 넣지 않았다.
+   기본값(content-box)과 border-box의 차이를 눈으로 비교하는 것이 실습 목적이기 때문이다. */
+
+/* body 태그 영역 전체에 대한 기본 설정 */
+body {
+    padding: 20px;
+    background-color: #f8fafc;
+}
+
+/* section 태그에 대한 기본 설정 */
+section {
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    padding: 20px;
+    margin-bottom: 24px;
+}
+
+/* h2 태그에 대한 기본 설정 */
+h2 {
+    font-family: "Malgun Gothic", sans-serif;
+    margin-top: 0;
+    font-size: 18px;
+}
+
+
+/* 1. 박스 모델 4요소 — 바깥쪽부터 Margin -> Border -> Padding -> Content */
+.box-model {
+    width: 240px;                 /* Content 너비 */
+    height: 60px;                 /* Content 높이 */
+    padding: 20px;                /* 안쪽 여백: Border와 Content 사이 */
+    border: 6px solid #2563eb;    /* 테두리: [두께] [선종류] [색상] */
+    margin: 24px;                 /* 바깥 여백: 다른 요소와의 간격 */
+    background-color: #dbeafe;
+}
+
+
+/* 2. box-sizing 비교 — 두 박스 모두 width는 240px로 같다 */
+.size-box {
+    width: 240px;
+    padding: 20px;
+    border: 10px solid #96c2ff;
+    margin-bottom: 12px;
+}
+
+/* 기본값: width가 Content만 가리키므로 패딩·테두리만큼 박스가 더 커진다
+   240 + (20 x 2) + (10 x 2) = 300px */
+.content-box {
+    box-sizing: content-box;
+    background-color: #fee2e2;
+    border-color: #ff6464;
+}
+
+/* 실무 표준: width 안에 패딩·테두리가 포함되므로 전체 너비가 240px로 유지된다
+   Content는 240 - 40 - 20 = 180px로 줄어든다 */
+.border-box {
+    box-sizing: border-box;
+    background-color: #dcfce7;
+    border-color: #74ffa7;
+}

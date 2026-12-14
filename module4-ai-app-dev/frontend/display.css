@@ -1,0 +1,61 @@
+/* TIL: display 속성 — block · inline · inline-block (2026-12-14) — 개념 설명은 README.md 참고 */
+
+/* 전체 선택자로 박스 크기 계산 방식을 먼저 통일한다
+   이후 width에 패딩·테두리가 포함되므로 크기를 예측하기 쉬워진다 */
+* {
+    box-sizing: border-box;
+}
+
+/* body 태그 설정 */
+body {
+    background-color: #f8fafc;
+}
+
+/* 공통 요소: section 태그 설정 */
+section {
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 24px;
+}
+
+
+/* 1. block — 앞뒤로 줄 바꿈이 생겨 한 줄을 독점하고, 박스 모델이 전부 적용된다 */
+.box-block {
+    display: block;
+    width: 220px;
+    height: 50px;
+    margin: 12px 0;
+    padding: 10px;
+    background-color: #dbeafe;
+    border: 2px solid #2563eb;
+}
+
+/* 2. inline — 한 줄에 나란히 놓이고, 크기는 내용물만큼만 차지한다
+   아래 주석은 "무시됨"이 아니라 실제로 화면에서 확인한 결과다 */
+.box-inline {
+    display: inline;
+    width: 220px;        /* 무시됨 */
+    height: 100px;       /* 무시됨 */
+    margin-top: 50px;    /* 무시됨 */
+    margin-bottom: 50px; /* 무시됨 */
+    margin-left: 10px;   /* 적용됨 */
+    margin-right: 10px;  /* 적용됨 */
+    padding: 6px 12px;   /* 적용되지만 상하는 주변 줄을 밀어내지 않아 겹쳐 보일 수 있음 */
+    background-color: #fef3c7;
+    border: 2px solid #d97706;
+}
+
+/* 3. inline-block — inline처럼 나란히 놓이면서 block처럼 크기·여백이 모두 먹는다
+   내비게이션 메뉴, 가로로 늘어선 버튼, 배지 UI에 주로 쓴다 */
+.box-inline-block {
+    display: inline-block;
+    width: 180px;
+    height: 50px;
+    margin: 12px 8px;
+    padding: 10px;
+    background-color: #dcfce7;
+    border: 2px solid #16a34a;
+    text-align: center;
+}

@@ -1,0 +1,38 @@
+<!-- TIL: 스타일 적용 3가지 방법과 선택자·캐스케이딩 (2026-12-14) — 개념 설명은 README.md 참고 -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS 선택자와 캐스케이딩</title>
+
+    <!-- 내부 스타일 시트: head 안에 style 태그로 모아 적는 방식 -->
+    <style>
+        p.blue {color: rgb(88, 88, 255);}
+    </style>
+
+    <!-- 외부 스타일 시트: 별도 .css 파일을 link 태그로 연결 -->
+    <link rel="stylesheet" href="selectors.css">
+</head>
+<body>
+    <!-- 인라인 스타일: 태그 안에 style 속성으로 직접 작성 -->
+    <p style="color: rgb(255, 103, 103); font-size: 20px">이 글자만 빨갛고 크게 보입니다.</p>
+
+    <!-- 내부 스타일 시트 적용 -->
+    <p class="blue">이 문장은 파랗게 보입니다.</p>
+
+    <!-- 외부 스타일 시트 적용 -->
+    <p class="green">이 문장은 어떤 색으로 어떻게 보이나요?</p>
+
+    <!-- 클래스 선택자: 같은 별명을 가진 서로 다른 태그에 함께 적용됨 -->
+    <div class="red-text">이 글자는 빨개집니다.</div>
+    <p class="red-text">이 글자는 빨개집니다.</p>
+
+    <!-- ID 선택자: 문서에서 단 하나의 요소에만 적용 -->
+    <div id="main-header">웹사이트의 메인 상단 바입니다.</div>
+
+    <!-- 캐스케이딩: 네 가지 규칙이 한 태그에 동시에 걸린 경우
+         문장은 빨간색이라고 적혀 있지만 실제로는 파란색으로 보인다 (README의 이해 포인트 참고) -->
+    <p id="main-title" class="sub-title" style="color: rgb(52, 255, 255)">이 텍스트는 빨간색(red)으로 출력됩니다.</p>
+</body>
+</html>
