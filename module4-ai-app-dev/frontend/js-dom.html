@@ -1,0 +1,23 @@
+<!-- TIL: DOM 개요 실습 — 콘솔에서 요소를 찾아 바꿔보기 (2026-12-15) — 개념 설명은 README.md 참고 -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>자바스크립트와 DOM 기초 실습</title>
+</head>
+<body>
+    <p id="msg">안녕</p>
+
+    <!--
+      이 파일에는 일부러 script 태그를 넣지 않았다.
+      Live Server로 연 뒤 F12 콘솔에 아래 두 줄을 직접 입력하는 것이 실습이다.
+
+        const p = document.querySelector('#msg');   // 반환값 undefined
+        p.textContent = '반가워';                    // 반환값 '반가워'
+
+      HTML은 그대로인데 화면의 글자만 바뀐다.
+      파일을 고친 게 아니라 메모리에 올라가 있는 DOM 객체를 고쳤기 때문이다.
+    -->
+</body>
+</html>

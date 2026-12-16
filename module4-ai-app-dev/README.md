@@ -8,12 +8,13 @@
 - CSS 기초: HTML과의 역할 분리, 스타일 적용 3가지 방법(인라인 · 내부 · 외부)
 - 선택자: 전체 · 타입 · 클래스 · ID, 적용 우선순위
 - 캐스케이딩: 중요도(`!important`) · 우선순위 · 소스 순서
-- 텍스트와 글꼴: color와 헥스 코드, text-align, line-height, font-family (예정)
+- 텍스트와 글꼴: color와 헥스 코드, text-align, line-height, font-family
 - 박스 모델: Content · Padding · Border · Margin, `box-sizing`, 중앙 정렬
 - display: block · inline · inline-block
-- position: static · relative · absolute · fixed (예정)
-- 고급 선택자: 연결 · 속성 · 가상 클래스 · 가상 요소 (예정)
-- JavaScript: DOM, 변수와 자료형, 연산자, 조건문 · 반복문 (예정)
+- position: static · relative · absolute · fixed
+- 고급 선택자: 연결 · 속성 · 가상 클래스 · 가상 요소
+- JavaScript: 브라우저와 실행 환경, DOM, 실행 방법(내부 · 외부), 명명 규칙
+- JavaScript: 변수(let · const), 자료형(기본형 · 참조형), 연산자, 조건문 · 반복문
 - JavaScript: 함수(매개변수 · 스코프 · 함수 표현식 · 화살표 함수 · 콜백) (예정)
 - JavaScript: 이벤트와 이벤트 리스너, 내장 객체(Math · JSON), BOM (예정)
 

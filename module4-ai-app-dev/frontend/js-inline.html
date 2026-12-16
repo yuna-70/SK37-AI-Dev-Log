@@ -1,0 +1,21 @@
+<!-- TIL: 자바스크립트 내부 실행 — HTML 안에 script 태그로 직접 작성 (2026-12-15) — 개념 설명은 README.md 참고 -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>내부 실행 예제</title>
+</head>
+<body>
+    <h1>안녕하세요</h1>
+
+    <!-- 내부 실행: HTML 문서 안에 script 태그를 두고 코드를 직접 적는 방식 -->
+    <script>
+        // console.log()는 개발자 도구 콘솔에만 찍힌다 (파이썬의 print 자리)
+        console.log("HTML 내부에서 자바스크립트가 실행되었습니다.")
+
+        // alert()는 확인 버튼을 누를 때까지 브라우저 동작을 멈춘다
+        alert("내부 실행 완료!")
+    </script>
+</body>
+</html>
