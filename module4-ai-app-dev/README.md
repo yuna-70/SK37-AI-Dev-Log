@@ -25,7 +25,10 @@
 - `manage.py`: runserver, makemigrations · migrate, createsuperuser, test, startapp
 - MTV 패턴: Model · Template · View의 역할 분담
 - 마이그레이션: 모델 작성 → makemigrations → migrate, 필드 변경과 메서드 변경의 차이
-- 템플릿 문법: 변수 · 필터 · 태그 · 상속 · 주석 (예정)
+- URL 연결: `path()` · `include()`, 프로젝트 urls.py에서 앱 urls.py로 위임
+- View와 템플릿: `render()`의 context 전달, 템플릿 변수 `{{ }}` · 태그 `{% %}`
+- 모델 심화: `auto_now_add` · `auto_now`, `__str__()`, 관리자 페이지 등록
+- 템플릿 문법 심화: 필터 · 상속 · 주석 (예정)
 - 부트스트랩과 정적 파일(static) (예정)
 
 **리눅스** (예정)

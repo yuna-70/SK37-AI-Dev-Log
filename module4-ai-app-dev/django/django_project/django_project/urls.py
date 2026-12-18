@@ -15,8 +15,18 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
+
+"""
+# path() 함수 
+  1) 기능: 매핑(연결)
+  2) 매개변수 -> 첫 번째: 사용자 지정한 주소, 두 번째: 연결 url
+# include() 기능
+  1) 사용자 요청 url을 개별 앱의 urls.py에게 위임하는 연결함수
+  2) 모든 url을 프로젝트 폴더의 urls.py 한 곳에 몰아넣지 않고 각 앱이 가진 urls.py를 독립적으로 관리하도록 한다.
+"""
 
 urlpatterns = [
+    path('blog/', include('blog.urls')),
     path('admin/', admin.site.urls),
 ]
