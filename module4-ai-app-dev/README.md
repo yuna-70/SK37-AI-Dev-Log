@@ -15,8 +15,10 @@
 - 고급 선택자: 연결 · 속성 · 가상 클래스 · 가상 요소
 - JavaScript: 브라우저와 실행 환경, DOM, 실행 방법(내부 · 외부), 명명 규칙
 - JavaScript: 변수(let · const), 자료형(기본형 · 참조형), 연산자, 조건문 · 반복문
-- JavaScript: 함수(매개변수 · 스코프 · 함수 표현식 · 화살표 함수 · 콜백) (예정)
-- JavaScript: 이벤트와 이벤트 리스너, 내장 객체(Math · JSON), BOM (예정)
+- JavaScript: 함수(선언 · 매개변수 · 기본값 · 스코프)
+- JavaScript: 익명 함수(함수 표현식 · 화살표 함수 · 콜백)
+- JavaScript: 이벤트와 이벤트 리스너, 이벤트 객체, DOM 객체 생성·삭제
+- JavaScript: 내장 객체(Math · JSON), BOM (예정)
 
 **Django Framework** (예정)
 
