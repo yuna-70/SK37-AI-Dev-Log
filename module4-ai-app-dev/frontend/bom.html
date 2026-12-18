@@ -1,0 +1,27 @@
+<!-- TIL: 브라우저 객체 모델(BOM) 실습 (2026-12-17) — 개념 설명은 README.md 참고 -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>실습 - 브라우저 객체 모델(BOM)</title>
+  <link rel="stylesheet" href="bom.css">
+  <!-- defer: body의 버튼을 찾아 쓰므로 HTML을 끝까지 읽은 뒤 실행해야 한다 -->
+  <script src="bom.js" defer></script>
+</head>
+<body>
+  <h2>BOM(브라우저 객체 모델) 기초 실습</h2>
+  <p>F12를 눌러 <strong>Console</strong> 탭에서 실행 로그를 함께 확인하세요.</p>
+
+  <div class="card">
+    <h3>1. 브라우저 및 화면 정보 조회</h3>
+    <button type="button" id="info-btn">현재 정보 확인하기</button>
+    <div id="info-box" class="result-box">버튼을 눌러 브라우저 정보를 확인하세요.</div>
+
+    <hr>
+
+    <h3>2. 브라우저 창 제어</h3>
+    <button type="button" id="alert-btn">알림창 (alert)</button>
+    <button type="button" id="reload-btn">새로고침 (reload)</button>
+  </div>
+</body>
+</html>

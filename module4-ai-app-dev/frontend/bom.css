@@ -1,0 +1,31 @@
+/* TIL: BOM 실습용 스타일 (2026-12-17) — 개념 설명은 README.md 참고 */
+
+.card {
+  display: block;
+  border: 1px solid #ddd;
+  padding: 20px;
+  border-radius: 8px;
+  max-width: 520px;
+}
+
+h3 {
+  margin: 10px 0;
+  font-size: 16px;
+}
+
+button {
+  display: inline-block;
+  padding: 8px 12px;
+  margin: 4px 4px 8px 0;
+  cursor: pointer;
+}
+
+.result-box {
+  display: block;
+  background: #f4f4f4;
+  padding: 12px;
+  border-radius: 4px;
+  font-size: 14px;
+  /* textContent에 넣은 \n을 줄바꿈으로 보여주려면 이 속성이 필요하다 */
+  white-space: pre-line;
+}
