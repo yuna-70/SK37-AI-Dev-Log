@@ -12,6 +12,10 @@ chroma_db_*/
 # LangGraph 체크포인트 DB (실행하면 다시 생성됨)
 *.sqlite
 
+# Django 개발용 DB (migrate 하면 다시 생성됨)
+db.sqlite3
+*.sqlite3
+
 # 파이썬 캐시
 __pycache__/
 

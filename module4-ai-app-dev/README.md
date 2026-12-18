@@ -18,9 +18,15 @@
 - JavaScript: 함수(선언 · 매개변수 · 기본값 · 스코프)
 - JavaScript: 익명 함수(함수 표현식 · 화살표 함수 · 콜백)
 - JavaScript: 이벤트와 이벤트 리스너, 이벤트 객체, DOM 객체 생성·삭제
-- JavaScript: 내장 객체(Math · JSON), BOM (예정)
+- JavaScript: 내장 객체(Math · JSON), BOM(window · location · navigator · screen)
 
-**Django Framework** (예정)
+**Django Framework**
+- 프로젝트와 앱: 역할 구분, `startproject` · `startapp`, 앱 등록(INSTALLED_APPS)
+- `manage.py`: runserver, makemigrations · migrate, createsuperuser, test, startapp
+- MTV 패턴: Model · Template · View의 역할 분담
+- 마이그레이션: 모델 작성 → makemigrations → migrate, 필드 변경과 메서드 변경의 차이
+- 템플릿 문법: 변수 · 필터 · 태그 · 상속 · 주석 (예정)
+- 부트스트랩과 정적 파일(static) (예정)
 
 **리눅스** (예정)
 
@@ -41,7 +47,7 @@ LLM 연동한 내외부 문서 기반 질의 응답 웹페이지 개발
 ## 📂 폴더 구조
 
 - `frontend/` — CSS(선택자 · 캐스케이딩 · 박스 모델 · display · position), JavaScript(DOM · 함수 · 이벤트)
-- `django/` — Django Framework (예정)
+- `django/` — 프로젝트와 앱, MTV 패턴, 마이그레이션, 템플릿 문법, 부트스트랩
 - `linux/` — 리눅스 (예정)
 - `software-engineering/` — SW공학 (예정)
 - `cloud/` — 클라우드 (예정)
