@@ -32,7 +32,10 @@
 - 상세 페이지: URL 파라미터 `<int:pk>`, `get_absolute_url()`
 - 파일 업로드: `ImageField`, `MEDIA_ROOT` · `MEDIA_URL`
 - 정적 파일과 부트스트랩: `{% load static %}` · `{% static %}`, 앱별 static 폴더 구조
-- 템플릿 문법 심화: 필터(`truncatewords`) · 상속 · 주석 (상속·주석 예정)
+- 템플릿 상속: `{% extends %}` · `{% block %}` · `{% include %}`, 공통 레이아웃 분리
+- 템플릿 주석: `{# #}` · `{% comment %}` (HTML 주석과 달리 브라우저로 전달되지 않음)
+- 파일 업로드 심화: `FileField`, 개발 서버의 MEDIA 파일 서빙 설정
+- 테스트 코드: `TestCase` · `Client`, BeautifulSoup으로 응답 HTML 검증
 
 **리눅스** (예정)
 

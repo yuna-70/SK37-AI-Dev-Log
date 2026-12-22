@@ -392,3 +392,131 @@ urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 > 참고로 `blog/static/blog/CSS/blog-post.css`는 아직 0바이트 빈 파일이다. 부트스트랩 위에 얹을 내 스타일을 적을 자리로 만들어만 둔 상태다.
 
 ---
+
+## 📅 2026-12-22 | 템플릿 상속, 파일 업로드, 그리고 첫 테스트 코드
+
+> 코드: [`blog/templates/blog/base.html`](./django_project/blog/templates/blog/base.html) · [`navbar.html`](./django_project/blog/templates/blog/navbar.html) · [`footer.html`](./django_project/blog/templates/blog/footer.html) · [`blog/templates/blog/post_list.html`](./django_project/blog/templates/blog/post_list.html) · [`blog/models.py`](./django_project/blog/models.py) · [`blog/tests.py`](./django_project/blog/tests.py) · [`django_project/urls.py`](./django_project/django_project/urls.py)
+
+> 교재14 23~31쪽(템플릿 상속·주석, 부트스트랩과 정적 파일). 테스트 코드는 교재 PDF에는 없고 『Do it! 장고+부트스트랩』 쪽 내용이다.
+
+### 개념
+
+**1. 템플릿 상속 — 공통 레이아웃을 한 곳에서**
+
+- 부모 템플릿(`base.html`)에 `{% block 이름 %}{% endblock %}`으로 **자식이 채울 빈칸**을 뚫어 둔다.
+- 자식 템플릿은 **맨 첫 줄에** `{% extends 'blog/base.html' %}`를 쓰고, 채우고 싶은 블록만 다시 정의한다.
+- 오늘 만든 블록은 둘이다. `head_title`(브라우저 탭 제목)과 `main_area`(본문).
+- 자식이 어떤 블록을 정의하지 않으면 **부모에 적힌 기본값이 그대로** 나온다. `post_list.html`은 `head_title`을 안 채워서 부모의 "Blog"가 쓰인다.
+
+**2. `{% include %}` — 조각을 가져다 끼우기**
+
+- `{% include 'blog/navbar.html' %}`처럼 다른 파일의 내용을 그 자리에 **그대로 끼워 넣는다.**
+- `extends`와 방향이 반대다. `extends`는 "나를 큰 틀 안에 넣어줘", `include`는 "여기에 저 조각을 가져와".
+- 내비게이션 바와 푸터를 따로 뺐더니 `base.html`이 읽기 쉬워졌고, 메뉴를 고칠 때 `navbar.html` 하나만 고치면 된다.
+
+**3. 상속의 효과가 숫자로 보였다**
+
+- `post_list.html`이 **10,247바이트 → 2,745바이트**로 줄었다. 1/4 수준이다.
+- 줄어든 만큼이 `<html>`·`<head>`·부트스트랩 링크·내비게이션 바·사이드바·푸터·스크립트, 즉 **모든 페이지에 똑같이 들어가던 부분**이다.
+- 지금은 페이지가 두 개뿐이라 체감이 작지만, 페이지가 열 개가 되면 그 공통 부분을 열 번 복사해 두고 열 군데를 고쳐야 한다.
+
+**4. 템플릿 주석**
+
+- `{# 한 줄 주석 #}`과 `{% comment %}...{% endcomment %}`가 있다.
+- HTML 주석(`<!-- -->`)과 다른 점은 **브라우저로 아예 전달되지 않는다**는 것이다. 개발자 도구로 봐도 안 보인다.
+- 그래서 남에게 보이면 안 되는 메모는 템플릿 주석에 적어야 한다.
+
+**5. `FileField` — 이미지 말고 일반 파일**
+
+- `file_upload = models.FileField(upload_to='blog/files/%Y/%m/%d/', blank=True)`
+- `ImageField`는 이미지인지 검사하지만 `FileField`는 **아무 파일이나** 받는다. 그래서 Pillow도 필요 없다.
+- 업로드 경로를 `images/`와 `files/`로 나눠 두면 나중에 찾기 쉽다.
+
+**6. 업로드한 파일을 화면에 내보내기**
+
+- 어제 `MEDIA_ROOT`·`MEDIA_URL`만 설정해 두고 "이것만으로는 안 보일 것"이라고 적어 뒀는데, 오늘 나머지가 채워졌다.
+- `urls.py` 맨 아래에 한 줄을 더한다.
+  ```python
+  urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+  ```
+- 이제 `{{ p.head_image.url }}`이 가리키는 주소로 실제 파일이 나간다.
+- 이 설정은 **개발 서버 전용**이다. 실제 배포할 때는 웹 서버가 이 일을 맡는다.
+
+**7. 정적 파일과 `{% static %}`의 동작**
+
+- 템플릿에 `{% static 'blog/bootstrap/bootstrap.min.css' %}`라고 쓰면, Django가 렌더링할 때 `STATIC_URL`을 앞에 붙여 `/static/blog/bootstrap/bootstrap.min.css`로 바꿔 브라우저에 보낸다.
+- 경로를 직접 적지 않는 이유가 여기 있다. `STATIC_URL`만 바꾸면 템플릿은 그대로 두고 전부 따라 바뀐다.
+
+**8. 테스트 코드 — 화면을 사람 대신 확인하기**
+
+- `tests.py`에 `TestCase`를 상속한 클래스를 만들고, `test_`로 시작하는 메서드를 쓴다. `python manage.py test`로 실행한다.
+- `setUp()`은 각 테스트 전에 매번 실행된다. 여기서 `Client()`를 만든다. 브라우저 대신 요청을 보내주는 가짜 손님이다.
+- `self.client.get('/blog/')`로 페이지를 받아오고, `response.status_code`가 200인지 확인한다.
+- 받아온 HTML은 `BeautifulSoup(response.content, 'html.parser')`로 파싱한다. **9월 웹크롤링 때 쓰던 그 BeautifulSoup**이다. 남의 사이트를 긁던 도구로 내 사이트를 검사하는 셈이다.
+- 오늘 검증한 것: 페이지가 열리는지, 타이틀이 'Blog'인지, 내비게이션 바에 'Blog'·'About Me'가 있는지, 글이 없을 때 "아직 게시물이 없습니다."가 뜨는지, 글을 2개 만들면 제목이 보이고 그 문구가 사라지는지.
+- 테스트용 DB는 **따로 만들어졌다 지워진다.** `Post.objects.create()`로 글을 만들어도 내 `db.sqlite3`에는 남지 않는다.
+
+### 어떤 상황에 무엇을 쓰는가
+
+- **`extends`와 `include` 중 무엇을 쓸지**는 "내가 틀 안에 들어가는가, 조각을 가져오는가"로 가른다. 페이지 전체 뼈대는 `extends`, 메뉴·푸터 같은 부품은 `include`다.
+- 블록을 어디에 뚫을지는 **페이지마다 달라지는 부분**이 기준이다. 제목과 본문은 달라지니 블록이고, 사이드바는 아직 모든 페이지가 같으니 블록이 아니다.
+- `ImageField`와 `FileField` 중에서는, 이미지만 받아야 하면 `ImageField`를 쓴다. 검사를 해주는 대신 Pillow가 필요하다.
+- 테스트는 **"눈으로 확인하던 것"을 글로 적는 작업**이다. 페이지를 열어 "제목이 Blog네, 메뉴 있네" 하던 것을 코드로 옮기면, 다음부터 코드를 고칠 때마다 자동으로 다시 확인된다.
+
+### 막혔던 부분 · 이해 포인트
+
+**같은 이름의 클래스를 두 번 쓰면 앞의 것이 사라진다**
+
+`tests.py`에 `TestView` 클래스가 두 번 정의되어 있었다.
+
+```python
+class TestView(TestCase):
+    def test_post_list(self):
+        self.assertEqual(2, 3)      # 일부러 실패시키는 테스트
+
+class TestView(TestCase):           # 같은 이름으로 다시 정의
+    def setUp(self):
+        ...
+```
+
+처음 것은 "테스트가 실패하면 어떻게 보이는지" 확인하려고 만든 것이다. 그런데 아래에서 같은 이름으로 또 정의하면서 **앞의 클래스가 통째로 덮어써졌다.**
+
+그래서 `python manage.py test`를 돌려도 `assertEqual(2, 3)`은 **실행되지 않는다.** 파이썬은 같은 이름을 다시 정의해도 경고 한 줄 없이 나중 것을 쓴다.
+
+실패 테스트가 분명히 파일 안에 있는데 결과에 안 나오면, 없어진 건지 통과한 건지 알 수가 없다. 저장소 파일에서는 앞의 것을 주석으로 바꾸고 이유를 적어 뒀다.
+
+**이번 주에 모은 "조용히 사라지는 것"들과 결이 같다.** 템플릿에서 없는 변수가 빈 값이 되는 것, 연결 안 된 스크립트가 안 불리는 것, 그리고 덮어써진 클래스. 전부 에러 없이 그냥 없는 일이 된다.
+
+**대문 페이지는 아직 열리지 않는다**
+
+어제 찾은 `langding.html` 오타가 **수업 파일에는 그대로 남아 있다.** 저장소 복사본만 고쳐 뒀기 때문에, 내 작업 폴더에서 `/`로 들어가면 여전히 `TemplateDoesNotExist`가 난다.
+
+오늘 `navbar.html`의 홈 링크가 `href="/"`라서 **어느 페이지에서든 'Home'이나 'Do It Django'를 누르면 이 에러를 만나게 된다.** 어제는 대문 페이지를 직접 열 때만 났는데, 내비게이션 바가 생기면서 **모든 페이지에서 닿을 수 있는 자리**가 됐다.
+
+고치는 건 한 글자지만, 공통 레이아웃이 생기면 **한 군데의 문제가 전체로 퍼진다**는 것도 같이 보였다. 상속의 장점과 단점이 같은 성질에서 나온다.
+
+**템플릿이 또 모델보다 앞서 있다**
+
+`post_list.html`에 이런 줄이 있다.
+
+```django
+<a href="#">{{ post.author | upper }}</a>
+```
+
+문제가 둘이다. 목록 템플릿의 context 이름은 `post_list`라 `post`라는 변수 자체가 없고, `Post` 모델에 `author` 필드도 아직 없다. 그래서 **아무것도 출력되지 않고 빈 링크만 남는다.**
+
+`post_detail.html`은 더하다. 댓글(`comment_set`), 태그(`tags`), 카테고리(`category`), 로그인 여부(`user.is_authenticated`)까지 참조하는데 지금 모델에는 하나도 없다. 교재를 끝까지 따라가면 다 생길 것들이다.
+
+어제 적은 "필드가 없는 건지 조건이 거짓인 건지 구분이 안 된다"가 오늘 더 분명해졌다. 화면에 뭔가 비어 보일 때 **의심할 곳이 세 군데**다. 데이터가 없거나, 변수 이름이 틀렸거나, 필드가 아직 없거나.
+
+**어제 비워 둔 자리가 오늘 채워졌다**
+
+어제 "`MEDIA_URL`만 있고 개발 서버가 파일을 내보내는 설정이 없어 업로드한 이미지가 404가 될 것"이라고 적어 뒀는데, 오늘 바로 그 한 줄이 추가됐다.
+
+```python
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+```
+
+설정 이름만 보고 "이건 저장 위치, 이건 주소"까지는 읽었지만, **주소를 정하는 것과 그 주소로 실제 파일을 내보내는 것이 다른 일**이라는 건 안 보였다. 설정값이 있다고 기능이 도는 게 아니라, 그 값을 **쓰는 코드**가 따로 있어야 한다.
+
+---

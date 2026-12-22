@@ -5,7 +5,7 @@ from django.shortcuts import render
 def landing(request):
     return render(
         request=request,
-        # 수업 파일에는 'langding.html'로 적혀 있어 TemplateDoesNotExist가 났다 (README 참고)
+        # 수업 파일에는 'langding.html'로 적혀 있어 대문 페이지에서 TemplateDoesNotExist가 난다 (README 참고)
         template_name='single_pages/landing.html'
     )
 
