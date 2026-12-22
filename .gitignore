@@ -16,6 +16,12 @@ chroma_db_*/
 db.sqlite3
 *.sqlite3
 
+# Django 업로드 파일 (각자 올린 이미지라 저장소에 올리지 않음)
+_media/
+
+# CSS 소스맵 (디버깅용, 632KB라 제외 — bootstrap.min.css만 커밋)
+*.css.map
+
 # 파이썬 캐시
 __pycache__/
 

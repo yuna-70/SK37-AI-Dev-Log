@@ -264,3 +264,131 @@ operations = [
 관리자 페이지의 목록도 같은 문자열로 바뀐다. `__str__` 하나를 고치면 **객체가 글자로 바뀌는 모든 자리**가 함께 바뀐다는 뜻이다. 반대로 말하면 화면마다 다른 모양이 필요하면 `__str__`에 의존하면 안 되고 템플릿에서 `{{ p.title }}`처럼 직접 꺼내야 한다.
 
 ---
+
+## 📅 2026-12-21 | 클래스 기반 뷰, 상세 페이지, 정적 파일과 부트스트랩
+
+> 코드: [`blog/views.py`](./django_project/blog/views.py) · [`blog/urls.py`](./django_project/blog/urls.py) · [`blog/models.py`](./django_project/blog/models.py) · [`single_pages/urls.py`](./django_project/single_pages/urls.py) · [`single_pages/views.py`](./django_project/single_pages/views.py) · [`single_pages/templates/`](./django_project/single_pages/templates/single_pages) · [`blog/templates/blog/ori/`](./django_project/blog/templates/blog/ori)
+
+> `blog/templates/blog/post_list.html`·`post_detail.html`과 `blog/static/`의 부트스트랩 파일은 **강사님께 공유받은 실습 파일**이다. 내가 직접 쓴 간단한 버전은 `blog/templates/blog/ori/`에 남겨 두었다.
+> `bootstrap.min.css.map`(632KB)과 업로드 폴더 `_media/`는 `.gitignore` 처리했다.
+
+### 개념
+
+**1. 클래스 기반 뷰(CBV) — 함수를 클래스로 바꾸기**
+
+- 지금까지 쓴 `def index(request)` 같은 것이 함수 기반 뷰(FBV)다.
+- Django가 자주 쓰는 패턴을 미리 클래스로 만들어 두었고, 그중 목록은 `ListView`, 상세는 `DetailView`다.
+- `class PostList(ListView): model = Post` 두 줄이면 "Post를 전부 가져와 템플릿에 넘기는" 일이 끝난다.
+- URL에 연결할 때는 `views.PostList.as_view()`처럼 `.as_view()`를 붙인다. 클래스를 뷰 함수 형태로 바꿔주는 것이다.
+- 정렬은 `ordering = '-pk'`처럼 클래스 변수로 준다. `-`는 내림차순이라 최신 글이 위로 온다.
+
+**2. CBV가 자동으로 정해주는 두 가지 — 템플릿 이름과 context 이름**
+
+- 템플릿 이름: `ListView`는 `모델명소문자_list.html`, `DetailView`는 `모델명소문자_detail.html`을 찾는다. 그래서 `post_list.html`·`post_detail.html`이라는 이름을 **지켜야** 한다.
+- context 이름: `ListView`는 `post_list`(또는 `object_list`), `DetailView`는 `post`(또는 `object`)로 넘긴다.
+- FBV에서 `{'posts': posts}`로 직접 지었던 이름을 **더는 내가 정하지 않는다.** 대신 규칙을 알아야 한다.
+
+**3. URL에서 값 받기 — `<int:pk>`**
+
+- `path('<int:pk>/', views.PostDetail.as_view())`는 주소의 그 자리에 들어온 정수를 `pk`라는 이름으로 받는다.
+- `/blog/3/`으로 들어오면 `pk=3`이 되고, `DetailView`가 알아서 `Post.objects.get(pk=3)`에 해당하는 조회를 한다.
+- `int:`는 **타입 변환기**다. 숫자가 아닌 값이 오면 아예 이 경로에 매칭되지 않는다.
+
+**4. `get_absolute_url()` — 객체가 자기 주소를 안다**
+
+- 모델에 `def get_absolute_url(self): return f'/blog/{self.pk}/'`를 정의한다.
+- 템플릿에서 `{{ p.get_absolute_url }}`로 링크를 만들 수 있다. 글마다 주소를 손으로 조립하지 않아도 된다.
+- 주소 규칙이 바뀌면 이 메서드 하나만 고치면 된다. 템플릿 여러 곳을 찾아다닐 필요가 없다.
+
+**5. 이미지 업로드 — `ImageField`와 MEDIA 설정**
+
+- `head_image = models.ImageField(upload_to='blog/images/%Y/%m/%d/', blank=True)`
+- `upload_to`의 `%Y/%m/%d`는 **업로드한 날짜로 폴더가 자동 생성**된다는 뜻이다. 파일이 한 폴더에 몰리지 않는다.
+- `blank=True`는 비워 둬도 된다는 뜻이다. 모든 글에 이미지가 있어야 하는 건 아니니까.
+- `ImageField`는 Pillow 라이브러리가 필요하다. 환경 설정 때 `pip install django pillow beautifulsoup4`로 같이 깔았던 그 pillow다.
+- `settings.py`에 업로드 파일이 어디 저장되고 어떤 주소로 열릴지를 적는다.
+  - `MEDIA_ROOT`: 실제로 저장될 폴더(`_media`)
+  - `MEDIA_URL`: 브라우저에서 접근할 주소 앞부분(`/media/`)
+
+**6. 정적 파일(static)과 부트스트랩**
+
+- 동적 파일(템플릿 HTML)은 요청에 따라 내용이 바뀌지만, 정적 파일(CSS·JS·이미지)은 **누가 언제 요청해도 그대로** 나간다.
+- 공식 권장 구조는 `앱폴더/static/앱이름/...`이다. 템플릿과 똑같이 **앱 이름을 한 겹 더** 넣어 충돌을 막는다.
+- 템플릿 맨 위에 `{% load static %}`를 쓰고, `{% static 'blog/bootstrap/bootstrap.min.css' %}`로 경로를 만든다.
+- 경로를 직접 적지 않고 태그로 만드는 이유는, 나중에 `STATIC_URL`이 바뀌거나 CDN으로 옮겨도 템플릿을 안 고쳐도 되기 때문이다.
+- 부트스트랩은 상단 메뉴바·버튼·카드 같은 디자인을 미리 만들어 둔 CSS 모음이다. getbootstrap.com에서 받아 `static` 아래에 두었다.
+
+**7. 템플릿 필터**
+
+- `{{ p.content | truncatewords:45 }}` — 본문을 45단어까지만 보여주고 자른다.
+- 목록 화면에서 글 전체를 다 보여줄 필요가 없을 때 쓴다. 자르는 로직을 View에 넣지 않고 화면 쪽에서 처리하는 것이다.
+
+**8. single_pages 앱 — 대문과 자기소개**
+
+- 어제 만들어만 두었던 앱에 실제 페이지를 붙였다. `landing`(대문)과 `about_me`(자기소개) 두 함수다.
+- 프로젝트 `urls.py`에 `path('', include('single_pages.urls'))`를 **맨 아래** 두었다. 빈 문자열은 모든 주소와 맞으니, 위의 `blog/`·`admin/`이 먼저 걸러지고 나머지가 여기로 온다.
+- 이 앱은 DB를 쓰지 않아서 모델도 마이그레이션도 없다. 앱이 꼭 모델을 가져야 하는 건 아니다.
+
+### 어떤 상황에 무엇을 쓰는가
+
+- **FBV와 CBV** 중에서는, 목록·상세처럼 패턴이 뻔한 화면은 CBV가 짧다. 대신 중간에 특별한 처리가 끼면 FBV가 읽기 쉽다. 오늘은 둘 다 써보고 FBV 쪽을 주석으로 남겨 비교할 수 있게 했다.
+- CBV를 쓰면 **템플릿 파일 이름을 내 마음대로 지을 수 없다.** 규칙을 따르거나 `template_name`을 직접 지정해야 한다.
+- 업로드되는 파일은 `MEDIA`, 내가 미리 두는 파일은 `STATIC`이다. 둘을 섞으면 배포할 때 꼬인다.
+- 글 목록에서 본문을 줄일 때는 **템플릿 필터**를 쓴다. View에서 미리 잘라 넘기면 상세 페이지에서 전체 글이 필요할 때 또 다른 데이터를 만들어야 한다.
+
+### 막혔던 부분 · 이해 포인트
+
+**`langding.html` — 한 글자 때문에 페이지가 안 열린다**
+
+대문 페이지를 열면 `TemplateDoesNotExist`가 났다.
+
+```python
+template_name='single_pages/langding.html'   # 파일은 landing.html
+```
+
+`landing`이 `langding`으로 적혀 있었다. 이건 **에러가 또렷하게 나는** 종류라 오히려 금방 잡힌다. Django가 "이런 이름의 템플릿을 이런 경로들에서 찾아봤는데 없다"고 찾아본 경로까지 전부 보여주기 때문이다.
+
+이번 주에 모은 것들과 비교하면 차이가 분명하다. 조용히 틀리는 것은 **어디를 봐야 할지부터 찾아야** 하는데, 에러가 나는 것은 **어디를 볼지 에러가 알려준다.** 같은 오타라도 난이도가 다르다.
+
+**CBV로 바꾸면 변수 이름이 바뀐다**
+
+FBV에서는 내가 `{'posts': posts}`로 이름을 정했으니 템플릿에서도 `{% for p in posts %}`였다. `ListView`로 바꾸면 Django가 `post_list`라는 이름으로 넘긴다. 템플릿을 그대로 두면 **목록이 비어 나온다.**
+
+재밌는 건 이게 12/18에 겪은 것과 **증상이 똑같다**는 점이다. 그때는 context를 아예 안 넘겨서 비었고, 이번에는 넘기긴 했는데 이름이 달라서 빈다. 둘 다 에러가 없다.
+
+그런데 방향은 반대다. CBV는 **넘기는 걸 잊을 수가 없게** 만들어준다. 대신 **이름을 내가 모르면** 안 되는 새 조건이 생긴다. 자동화가 실수 하나를 없애고 대신 알아야 할 규칙 하나를 만든 셈이다.
+
+`ori/post_list.html`은 변환 전 버전이라 `posts`를 그대로 쓰고 있고, 주석으로 "PostList로 변환 시 posts 대신 post_list 사용"이라고 적어 두었다. 비교용으로 남겨 둔다.
+
+**템플릿이 모델보다 앞서 있었다**
+
+강사님께 받은 `post_list.html`을 열어 보니 내 모델에 없는 것들을 참조하고 있었다.
+
+```django
+{% if p.hook_text %}
+{% if p.file_upload %}
+{% if p.get_file_ext == 'csv' %}
+{{ p.get_file_name }}
+```
+
+`Post` 모델에는 `title`·`content`·`head_image`·`created_at`·`updated_at`밖에 없다. `hook_text`도 `file_upload`도 아직 없다.
+
+그런데 **에러가 나지 않는다.** Django 템플릿은 없는 속성을 빈 값으로 처리하므로 `{% if %}`가 전부 거짓이 되어 그 블록들이 통째로 안 그려질 뿐이다.
+
+교재 뒷부분에서 추가할 필드를 미리 담아 둔 템플릿이라 그렇다. **지금은 조용히 건너뛰고, 필드를 추가하면 저절로 나타난다.** 편하긴 한데, 화면에 뭔가 안 보일 때 "필드가 없는 건지 조건이 거짓인 건지" 구분이 안 되는 면도 있다.
+
+**이미지를 올려도 화면에 안 나올 자리**
+
+`MEDIA_URL`과 `MEDIA_ROOT`는 설정했지만, 개발 서버가 그 폴더의 파일을 실제로 내보내 주는 설정은 아직 없다. `urls.py`에 아래 같은 줄이 필요하다.
+
+```python
+from django.conf import settings
+from django.conf.urls.static import static
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+```
+
+이게 없으면 `head_image`를 업로드해도 `{{ p.head_image.url }}`이 가리키는 주소가 404가 되어 깨진 이미지로 보인다. 파일은 `_media/` 아래에 분명히 저장되어 있는데도 그렇다. 다음 진도에서 나올 것 같아 지금은 수업 상태 그대로 두었다.
+
+> 참고로 `blog/static/blog/CSS/blog-post.css`는 아직 0바이트 빈 파일이다. 부트스트랩 위에 얹을 내 스타일을 적을 자리로 만들어만 둔 상태다.
+
+---

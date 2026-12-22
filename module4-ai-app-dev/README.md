@@ -28,8 +28,11 @@
 - URL 연결: `path()` · `include()`, 프로젝트 urls.py에서 앱 urls.py로 위임
 - View와 템플릿: `render()`의 context 전달, 템플릿 변수 `{{ }}` · 태그 `{% %}`
 - 모델 심화: `auto_now_add` · `auto_now`, `__str__()`, 관리자 페이지 등록
-- 템플릿 문법 심화: 필터 · 상속 · 주석 (예정)
-- 부트스트랩과 정적 파일(static) (예정)
+- 클래스 기반 뷰: `ListView` · `DetailView`, 템플릿 이름과 context 이름 자동 결정
+- 상세 페이지: URL 파라미터 `<int:pk>`, `get_absolute_url()`
+- 파일 업로드: `ImageField`, `MEDIA_ROOT` · `MEDIA_URL`
+- 정적 파일과 부트스트랩: `{% load static %}` · `{% static %}`, 앱별 static 폴더 구조
+- 템플릿 문법 심화: 필터(`truncatewords`) · 상속 · 주석 (상속·주석 예정)
 
 **리눅스** (예정)
 

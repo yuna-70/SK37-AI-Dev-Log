@@ -7,5 +7,8 @@ urlpatterns = [
     # HTML 문서: 포스트(게시글) 목록 표시
     # 포스트(게시글) -> 데이터 베이스에 저장
     # 사용자: 'http://127.0.0.1:8000/blog/' 작성 -> views.py 파일 -> index 함수 실행
-    path('', views.index),
+    path('', views.PostList.as_view()),
+    # path('', views.index),
+    path('<int:pk>/', views.PostDetail.as_view()),
+    # path('<int:pk>/', views.single_post_page),
 ]
