@@ -36,6 +36,8 @@
 - 템플릿 주석: `{# #}` · `{% comment %}` (HTML 주석과 달리 브라우저로 전달되지 않음)
 - 파일 업로드 심화: `FileField`, 개발 서버의 MEDIA 파일 서빙 설정
 - 테스트 코드: `TestCase` · `Client`, BeautifulSoup으로 응답 HTML 검증
+- 전체 흐름 재구현: 환경 준비부터 테스트까지 순서대로 한 번에 세워 보기
+- 외래키: `ForeignKey(User, on_delete=...)`, `CASCADE` · `SET_NULL` · `PROTECT` (작업 중)
 
 **리눅스** (예정)
 

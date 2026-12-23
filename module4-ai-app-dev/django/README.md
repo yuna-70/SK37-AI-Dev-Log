@@ -520,3 +520,93 @@ urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 설정 이름만 보고 "이건 저장 위치, 이건 주소"까지는 읽었지만, **주소를 정하는 것과 그 주소로 실제 파일을 내보내는 것이 다른 일**이라는 건 안 보였다. 설정값이 있다고 기능이 도는 게 아니라, 그 값을 **쓰는 코드**가 따로 있어야 한다.
 
 ---
+
+## 📅 2026-12-23 | 전체 흐름 재구현(복습)과 작성자(author) 외래키
+
+> 코드: [`blog/models.py`](./django_project/blog/models.py)
+
+> 지금까지 나눠 배운 Django 전체 흐름을 **빈 프로젝트에서 처음부터 끝까지 한 번에** 다시 만들어 보는 날이었다. 새 문법보다 **순서**를 몸에 붙이는 것이 목적이라, 아래에 전체 순서를 한 장으로 정리해 둔다.
+
+### 개념
+
+**1. 프로젝트 하나를 처음부터 세우는 순서**
+
+- 환경 준비: conda 가상환경 만들고 활성화 → `pip install django pillow beautifulsoup4`
+- 프로젝트 생성: `django-admin startproject django_project .` (끝의 점을 잊으면 폴더가 한 겹 더 생긴다)
+- 앱 생성: `python manage.py startapp blog`
+- **앱 등록**: `settings.py`의 `INSTALLED_APPS`에 앱 이름 추가 ← 여기를 빼면 이후가 전부 안 먹는다
+- 기본 설정: `TIME_ZONE = 'Asia/Seoul'`, 업로드를 쓸 거면 `MEDIA_ROOT`·`MEDIA_URL`
+- 모델 작성: `models.py`에 클래스 정의
+- DB 반영: `makemigrations` → `migrate` (두 번 모두)
+- 관리자 등록: `admin.py`에 `admin.site.register(Post)`, `createsuperuser`로 계정 생성
+- URL 연결: 프로젝트 `urls.py`에서 `include()` → 앱 `urls.py`에서 뷰로
+- 뷰 작성: FBV면 `render(request, 템플릿, context)`, CBV면 `ListView`·`DetailView`
+- 템플릿: `앱/templates/앱이름/파일.html` (앱 이름을 한 겹 더)
+- 공통 레이아웃: `base.html`에 `{% block %}` → 자식에서 `{% extends %}`
+- 정적 파일: `앱/static/앱이름/...` + `{% load static %}`·`{% static %}`
+- 미디어 서빙: `urls.py`에 `static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)`
+- 테스트: `tests.py`에 `TestCase` + `Client`로 응답 검증
+
+**2. 순서를 지켜야 하는 이유 — 앞 단계가 뒤 단계의 조건이다**
+
+- 앱을 만들어도 `INSTALLED_APPS`에 없으면 Django가 **그 앱의 모델도 템플릿도 찾지 않는다.**
+- 모델을 써도 `migrate`를 안 하면 테이블이 없어서 조회하는 순간 터진다.
+- 뷰를 만들어도 `urls.py` 두 군데(프로젝트·앱)를 잇지 않으면 **404**다.
+- 템플릿을 만들어도 경로에 앱 이름을 빼면 못 찾는다.
+- 나눠 배울 때는 "오늘은 여기"만 보면 됐는데, 한 번에 세워 보니 **어디를 빼먹으면 어디서 터지는지**가 순서로 보였다.
+
+**3. 외래키(ForeignKey) — 글과 작성자를 잇기**
+
+- `author = models.ForeignKey(User, on_delete=models.SET_NULL)`
+- `User`는 Django가 기본으로 주는 사용자 모델이다. 따로 만들지 않아도 `django.contrib.auth`에 들어 있다.
+- 외래키는 **"이 글은 저 사용자의 것"**이라는 연결을 DB에 저장한다. 9월 SQL에서 `FOREIGN KEY`로 테이블을 이었던 것과 같은 일이다.
+- `on_delete`는 **연결된 사용자가 지워질 때 이 글을 어떻게 할지**를 정한다. 필수 인자다.
+  - `CASCADE`: 사용자가 지워지면 그 사람 글도 같이 지운다
+  - `SET_NULL`: 글은 남기고 작성자만 비운다 (탈퇴해도 글은 남는 블로그에 어울린다)
+  - `PROTECT`: 글이 있으면 사용자 삭제를 막는다
+- `__str__()`도 `f'[{self.pk}]{self.title} :: {self.author}'`로 바꿔 목록에 작성자가 같이 보이게 했다.
+
+### 어떤 상황에 무엇을 쓰는가
+
+- **FBV와 CBV**를 둘 다 만들어 보고 나니 기준이 잡혔다. 목록·상세처럼 패턴이 정해진 화면은 CBV가 짧고, 중간에 조건 분기가 들어가면 FBV가 읽기 쉽다.
+- **`on_delete`는 서비스 정책**이다. 문법이 아니라 "작성자가 탈퇴하면 글을 어떻게 할 것인가"를 정하는 자리라, 코드를 쓰기 전에 먼저 정해야 한다.
+- 한 번에 세워 볼 때는 **각 단계가 끝날 때마다 `runserver`로 확인**하는 편이 낫다. 열 단계를 몰아서 한 뒤 안 되면 어디가 원인인지 찾는 범위가 열 배가 된다.
+
+### 막혔던 부분 · 이해 포인트
+
+**`author` 필드를 추가한 지금 상태로는 서버가 뜨지 않는다**
+
+오늘 추가한 한 줄 때문에 막히는 곳이 둘이다.
+
+**첫째, `User`를 가져오지 않았다.**
+
+```python
+from django.db import models
+# from django.contrib.auth.models import User   <- 이 줄이 없다
+...
+author = models.ForeignKey(User, on_delete=models.SET_NULL)
+```
+
+`NameError: name 'User' is not defined`가 난다. `User`는 Django가 주는 모델이지만 **자동으로 들어와 있지는 않다.** `models`는 맨 위에서 import했으니 쓸 수 있고, `User`는 안 했으니 못 쓴다. 당연한 규칙인데 "Django가 기본으로 주는 것"이라는 말에 import까지 알아서 될 것 같은 느낌이 있었다.
+
+**둘째, `SET_NULL`에는 `null=True`가 같이 있어야 한다.**
+
+```python
+author = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
+```
+
+`SET_NULL`은 "사용자가 지워지면 이 칸을 비워라"는 뜻인데, 필드가 비워질 수 없게 되어 있으면 모순이다. Django가 시스템 체크에서 `fields.E320`으로 막는다.
+
+재밌는 건 **이게 실행 중 에러가 아니라 시작하기 전 검사에서 걸린다**는 점이다. `runserver`를 치면 서버가 뜨기 전에 멈춘다. 이번 주에 모은 "조용히 틀리는" 것들과 정반대로, **아예 출발을 안 시켜준다.**
+
+설정이 서로 모순될 수 있다는 걸 Django가 알고 미리 검사해주는 셈이다. `on_delete`와 `null`은 따로 쓰는 옵션처럼 보이지만 **한 쌍으로 맞아야 하는 값**이었다.
+
+**마이그레이션이 아직 없다**
+
+`0005`가 없다. 위 두 가지 때문에 `makemigrations`가 돌지 않기 때문이다.
+
+게다가 둘을 고쳐도 한 번 더 물어볼 것이 있다. **이미 저장된 글들의 `author`를 무엇으로 채울지**다. 테이블에 행이 있는 상태에서 새 칸을 추가하면 기존 행의 그 칸을 뭘로 채울지 정해야 한다. `null=True`가 있으면 전부 비워 두면 되니 그냥 넘어간다.
+
+12/18에 "모델 클래스를 적는 것과 테이블이 생기는 것은 별개"라고 적었는데, 오늘은 그 사이에 **검사 단계가 하나 더 있다**는 걸 봤다. 모델을 쓴다 → Django가 설정이 말이 되는지 검사한다 → 마이그레이션 파일을 만든다 → DB에 반영한다, 네 단계다.
+
+---
