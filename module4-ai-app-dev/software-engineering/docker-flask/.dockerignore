@@ -1,0 +1,8 @@
+# TIL: 이미지 빌드에서 제외할 목록 (2026-12-28) — 개념 설명은 README.md 참고
+__pycache__/
+*.pyc
+.env
+.git/
+.vscode/
+venv/
+.conda/
