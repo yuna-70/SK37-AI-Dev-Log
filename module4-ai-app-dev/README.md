@@ -61,7 +61,17 @@
 - 도커 명령어: `build` · `run -d -p` · `ps` · `logs` · `stop` · `start` · `rm` · `rmi`
 - Docker Hub: 저장소 생성, Personal Access Token 인증, `tag` · `push` · `pull`
 
-**클라우드** (예정)
+**클라우드**
+- 온프레미스와 클라우드, 서비스 모델(IaaS · PaaS · SaaS)
+- AWS 공유 책임 모델(Security OF / IN the Cloud), 글로벌 인프라(리전 · 가용 영역 · 엣지 로케이션)
+- IAM: 루트 계정과 IAM 사용자, 4대 요소(사용자 · 그룹 · 역할 · 정책)
+- EC2: 인스턴스 생성, AMI와 인스턴스 유형, 키 페어, 스토리지 구성
+- 보안 그룹: 포트별 인바운드 규칙(SSH 22는 내 IP, HTTP 80은 위치 무관)
+- SSH 원격 접속: WSL의 `/mnt/c` 경로, `chmod 400` 키 권한, `ssh -i`
+- 클라우드 서버 환경 구성: 패키지 업데이트, 타임존 설정, Docker 엔진 설치와 `usermod -aG docker`
+- 가상 머신과 컨테이너의 차이, Nginx 컨테이너로 포트 라우팅 통합 검증
+- RDS: Self-Hosted DB와의 비교, 완전 관리형과 Multi-AZ 장애 조치, 퍼블릭 액세스 차단
+- S3: 버킷 · 객체 · 키, IAM 역할로 EC2에 접근 권한 부여
 
 ## 📖 훈련 교재
 
@@ -80,4 +90,4 @@ LLM 연동한 내외부 문서 기반 질의 응답 웹페이지 개발
 - `django/` — 프로젝트와 앱, MTV 패턴, 마이그레이션, 템플릿 문법, 부트스트랩
 - `linux/` — 셸과 커널, 파일과 디렉터리, 파일 조작, 검색(`find`), 리다이렉션, 퍼미션
 - `software-engineering/` — 요구사항 분석과 시스템 설계, Docker(이미지 · 컨테이너 · Docker Hub)
-- `cloud/` — 클라우드 (예정)
+- `cloud/` — AWS(IAM · EC2 · 보안 그룹 · SSH), 클라우드 Docker, RDS, S3
