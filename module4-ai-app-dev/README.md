@@ -72,6 +72,12 @@
 - 가상 머신과 컨테이너의 차이, Nginx 컨테이너로 포트 라우팅 통합 검증
 - RDS: Self-Hosted DB와의 비교, 완전 관리형과 Multi-AZ 장애 조치, 퍼블릭 액세스 차단
 - S3: 버킷 · 객체 · 키, IAM 역할로 EC2에 접근 권한 부여
+- Docker 이미지 배포: `docker save`로 `.tar` 추출 → S3 업로드 → `docker load`로 복원 → 실행
+- AWS CLI: `aws sts get-caller-identity`로 IAM 역할 검증, `aws s3 ls` · `aws s3 cp`
+- 생성형 AI 아키텍처: 파운데이션 모델(FM), 완전 서버리스 패턴(유저 → Lambda → Boto3 → Bedrock)
+- Amazon Bedrock: API 키 발급과 보관, 모델 호출
+- AWS Lambda: 함수 생성, 제한 시간 설정, 환경 변수로 키 분리, Deploy와 동기식 테스트
+- Boto3: `boto3.client()` · `invoke_model()`, 응답 본문 파싱과 `event` 입력 데이터
 
 ## 📖 훈련 교재
 
